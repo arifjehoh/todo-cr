@@ -1,0 +1,10 @@
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: todo-api
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      # Map NodePort 30080 to host port 30080
+      - containerPort: 30080
+        hostPort: 30080
+        protocol: TCP

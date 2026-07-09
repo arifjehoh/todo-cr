@@ -7,17 +7,19 @@ echo "Cleaning up Local Development"
 echo "==================================="
 echo ""
 
-# Stop and remove PostgreSQL container
+# Stop and remove compose services
 if command -v podman &> /dev/null; then
+    echo "Stopping podman compose services..."
+    podman compose down 2>/dev/null || true
+    
+    # Also clean up any standalone containers (legacy)
     if podman ps -a | grep -q todo-postgres; then
-        echo "Stopping PostgreSQL container..."
-        podman stop todo-postgres || true
-        echo "Removing PostgreSQL container..."
-        podman rm todo-postgres || true
-        echo "✓ PostgreSQL container removed"
-    else
-        echo "✓ No PostgreSQL container found"
+        echo "Removing standalone PostgreSQL container..."
+        podman stop todo-postgres 2>/dev/null || true
+        podman rm todo-postgres 2>/dev/null || true
     fi
+    
+    echo "✓ Services stopped and removed"
 else
     echo "Skip: podman not available"
 fi

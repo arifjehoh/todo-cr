@@ -66,24 +66,18 @@ fi
 
 # Start PostgreSQL with Podman Compose
 echo "==================================="
-echo "Starting PostgreSQL..."
+echo "Starting PostgreSQL with Podman Compose..."
 echo "==================================="
 if command -v podman &>/dev/null; then
-  if ! podman ps | grep -q todo-postgres; then
-    echo "Starting PostgreSQL container..."
-    podman run -d \
-      --name todo-postgres \
-      -e POSTGRES_DB=todos_db \
-      -e POSTGRES_USER=todouser \
-      -e POSTGRES_PASSWORD=password \
-      -p 5432:5432 \
-      docker.io/library/postgres:15-alpine
-
+  # Check if compose services are already running
+  if podman ps | grep -q "todo-cr.*postgres"; then
+    echo "✓ PostgreSQL already running (via compose)"
+  else
+    echo "Starting services with podman compose..."
+    podman compose up -d postgres
     echo "Waiting for PostgreSQL to be ready..."
     sleep 5
     echo "✓ PostgreSQL started"
-  else
-    echo "✓ PostgreSQL already running"
   fi
 else
   echo "Skip: podman not available"
